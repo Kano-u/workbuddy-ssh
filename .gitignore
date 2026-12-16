@@ -1,0 +1,5 @@
+.bin/
+.state/
+*.tar.gz
+__pycache__/
+*.pyc
