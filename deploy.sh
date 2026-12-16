@@ -142,16 +142,18 @@ log "wstunnel 就绪: $("$BIN" --version 2>&1 | head -1)"
 stop_wstunnel
 pids="$(ss -ltnp 2>/dev/null | awk -v port=":${PORT}" '$4 ~ port"$" {print}' | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u || true)"
 for pid in $pids; do
-  comm="$(ps -p "$pid" -o comm= 2>/dev/null || true)"
+  comm="$(ps -p "$pid" -o comm= 2>/dev/null | tr -d '[:space:]' || true)"
   case "$comm" in
-    ttyd|nginx|wstunnel)
-      warn "停止占用端口 ${PORT} 的旧 $comm 进程 (PID $pid)"
-      kill "$pid" 2>/dev/null || true
-      ;;
+    ttyd|nginx|wstunnel) ;;
     *)
       die "端口 ${PORT} 被未知进程占用: ${comm:-?} (PID $pid)。请先停止它，或用 WB_PORT 换端口"
       ;;
   esac
+done
+for pid in $pids; do
+  comm="$(ps -p "$pid" -o comm= 2>/dev/null | tr -d '[:space:]' || true)"
+  warn "停止占用端口 ${PORT} 的旧 ${comm:-进程} (PID $pid)"
+  kill "$pid" 2>/dev/null || true
 done
 for _ in {1..30}; do
   ss -ltn 2>/dev/null | grep -qE "[:.]${PORT}[[:space:]]" || break
