@@ -19,6 +19,7 @@ import tarfile
 import tempfile
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -53,8 +54,13 @@ def fetch_cookie(share_url: str, proxy: str | None) -> tuple[str, str]:
         share_url,
         headers={"User-Agent": "workbuddy-ssh-client/1.0"},
     )
-    with opener.open(req, timeout=30) as resp:
-        resp.read()
+    try:
+        with opener.open(req, timeout=30) as resp:
+            resp.read()
+    except urllib.error.HTTPError:
+        # 直接部署 wstunnel 时 3000 端口没有 HTTP 网站，根路径 GET 可能返回 4xx/5xx；
+        # 平台响应仍会带上 __wb_rsc Cookie，只要拿到了就继续。
+        pass
     cookies = [(c.name, c.value) for c in jar]
     if not any(n == "__wb_rsc" for n, _ in cookies):
         raise RuntimeError(
