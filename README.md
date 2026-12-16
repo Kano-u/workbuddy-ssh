@@ -72,6 +72,8 @@ python client/wbssh.py -- "hostname; id"
 说明：
 
 - 客户端自动从分享链接获取 `__wb_rsc` Cookie。
+- 客户端默认自动使用包内 `client/id_ed25519`；在 Unix 上请先 `chmod 600 client/id_ed25519`。
+- 直接运行 wstunnel 时，分享链接根路径可能返回 `400/404/502`；客户端仍会利用平台响应设置的 Cookie 继续连接。如未拿到 `__wb_rsc`，再核对分享链接/`sharecode`。
 - 客户端自动选择本地空闲端口，启动 wstunnel 客户端并在结束后清理。
 - 首次运行会自动下载对应系统的 wstunnel 到 `~/.wbssh` 缓存目录；如果网络无法访问 GitHub，可手动下载后用 `--wstunnel /path/to/wstunnel` 指定。
 - 本地有代理时可用 `--proxy http://127.0.0.1:10808`。
